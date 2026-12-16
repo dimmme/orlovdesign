@@ -1,4 +1,4 @@
-/* orlovdesign.ru v2: просмотрщик кейсов, работ и плагинов, переключатель языка с якорем, шапка на телефоне.
+/* orlovdesign.ru v2: просмотрщик кейсов, работ и своих инструментов, переключатель языка с якорем, шапка на телефоне.
    Весь текст уже в HTML; данные слайдов в js/slides.js (генерируются build_v2.py). */
 (function () {
   "use strict";
@@ -81,7 +81,7 @@
   function open(id, btn) {
     var data = SL[id];
     if (!data) return;
-    cur = data.s; idx = 0; opener = btn;
+    cur = (EN && data.en) || data.s; idx = 0; opener = btn; // у скриншотов инструментов свой порядок для EN
     var item = btn.closest("[data-case],[data-work]");
     var isCase = !!(item && item.hasAttribute("data-case"));
     pvD.innerHTML = "";

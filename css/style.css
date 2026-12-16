@@ -94,9 +94,15 @@ h2{font-size:clamp(26px,3.4vw,40px);line-height:1.08;letter-spacing:-.06em;font-
 .photo img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-l);filter:grayscale(1) contrast(1.04)}
 
 /* --- что делаю --- */
-.do{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
-.do-i{padding:28px 32px 32px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
-.do-i:nth-child(2n){padding-left:32px;padding-right:0;border-left:1px solid var(--line)}
+.do{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.do-i{padding:28px 28px 32px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.do-i + .do-i{padding-left:28px;border-left:1px solid var(--line)}
+.do-i:nth-child(3){padding-right:0}
+/* «Свои инструменты»: на всю ширину, пункты в три колонки по сетке выше */
+.do-i.wide{grid-column:1/-1;padding:28px 0 32px;border-left:0}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 56px;font-size:14px}
+.tl li{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.tl b{font-weight:600}
 .do-i h3{font-size:19px;letter-spacing:-.05em;font-weight:600;line-height:1.25}
 .do-i p{max-width:58ch}
 .tools{margin-top:auto;padding-top:8px;font-size:13px;color:var(--mute)}
@@ -209,9 +215,9 @@ a.pvb{text-decoration:none}
 .pv-s{flex:1;min-width:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pv-s::-webkit-scrollbar{display:none}
 .pv-s:focus-visible{outline-offset:-3px}
-.pv-s figure{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:16px}
-.pv-s img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
-.pv-s.fitw figure{overflow-y:auto;place-items:start center}
+.pv-s figure{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:16px}
+.pv-s img{max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;object-fit:contain}
+.pv-s.fitw figure{overflow-y:auto;align-items:flex-start}
 .pv-s.fitw img{max-height:none;width:100%}
 .pv-f{display:flex;align-items:center;gap:16px;padding:10px var(--gut) max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid rgba(231,235,223,.14)}
 .pv-c{flex:1;text-align:center;font-size:14px;color:#C9CFBF}
@@ -224,6 +230,9 @@ a.pvb{text-decoration:none}
   .case-lead{grid-template-columns:1fr;gap:20px}
   .w-big,.w-mid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .talks{grid-template-columns:1fr}
+  .do{grid-template-columns:1fr}
+  .do-i,.do-i + .do-i,.do-i.wide{padding:24px 0;border-left:0}
+  .tl{grid-template-columns:1fr}
   .tk + .tk{padding-left:0;border-left:0;border-top:1px solid var(--line)}
   .aw-b{grid-template-columns:1fr}
   .aw-img{grid-column:1;grid-row:auto;width:min(260px,100%)}
@@ -242,8 +251,6 @@ a.pvb{text-decoration:none}
   .photo img{border-radius:var(--r-m)}
   .sh{grid-template-columns:1fr}
   .sh .sub{justify-self:start}
-  .do{grid-template-columns:1fr}
-  .do-i,.do-i:nth-child(2n){padding:24px 0;border-left:0}
   .cases,.w-big,.w-mid{grid-template-columns:1fr}
   .xp,.xp thead,.xp tbody,.xp tr,.xp td{display:block}
   .xp tr{padding:16px 0;border-bottom:1px solid var(--line)}

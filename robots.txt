@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /product/
+Disallow: /en/product/
+
+Sitemap: https://orlovdesign.ru/sitemap.xml

@@ -62,6 +62,10 @@
   function sync() {
     pvC.textContent = caption(idx) + (cur.length > 1 && !curData.nc ? " / " + counter(idx) : "");
     if (cur[idx][5]) meta(cur[idx][5]);
+    // видеопостер без звука: играет сам, пока открыт его слайд (если не просили меньше движения)
+    pauseAll();
+    var vid = pvS.children[idx] && pvS.children[idx].querySelector("video");
+    if (vid && !reduce.matches) { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); }
     setDisabled(pvP, idx === 0);
     setDisabled(pvN, idx === cur.length - 1);
     pvP.hidden = pvN.hidden = cur.length < 2;
@@ -139,7 +143,7 @@
     pvS.innerHTML = cur.map(function (s, j) {
       var src = ROOT + "assets/" + s[0];
       if (s[5] && s[5].v) // видеопостер: кадр-плакат как обложка, звук по кнопке плеера
-        return '<figure><video controls playsinline preload="none" poster="' + src + '" width="' + s[1] + '" height="' + s[2] +
+        return '<figure><video controls muted loop playsinline preload="none" poster="' + src + '" width="' + s[1] + '" height="' + s[2] +
           '"><source src="' + ROOT + "assets/" + s[5].v + '" type="video/mp4"></video></figure>';
       return '<figure><img src="' + src + '" width="' + s[1] + '" height="' + s[2] +
         '" alt="" decoding="async"' + (j > 1 ? ' loading="lazy"' : "") + "></figure>";

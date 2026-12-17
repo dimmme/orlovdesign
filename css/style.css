@@ -204,7 +204,7 @@ html:not(.js) .stretch{cursor:default;pointer-events:none}
 .pv-d .pv-note{font-style:italic}
 .pv-d .pv-ig{margin-top:2px}
 .pv-d .pv-ig a{color:#E7EBDF}
-.pv-s video{display:block;max-width:100%;max-height:100%;margin:auto}
+.pv-s video{display:block;height:100%;width:auto;max-width:100%;max-height:100%;margin:auto;object-fit:contain}
 .pvb{flex:none;width:44px;height:44px;border:1px solid rgba(231,235,223,.28);border-radius:50%;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center}
 .pvb .ic{width:20px;height:20px}
 .pvb:hover{background:rgba(231,235,223,.12)}

@@ -27,16 +27,13 @@
     });
   });
 
-  /* ---------- шапка на телефоне прячется при прокрутке вниз (М16) ---------- */
-  if (header) {
-    var lastY = scrollY, mq = matchMedia("(max-width: 760px)");
-    addEventListener("scroll", function () {
-      var y = scrollY;
-      if (mq.matches && y > 160 && y > lastY + 4 && !header.contains(document.activeElement)) header.classList.add("hide");
-      else if (y < lastY - 4 || y <= 160) header.classList.remove("hide");
-      lastY = y;
-    }, { passive: true });
-    header.addEventListener("focusin", function () { header.classList.remove("hide"); });
+  /* ---------- телефон: аватар уходит в шапку, когда фото первого экрана скрылось под ней ---------- */
+  var photo = document.querySelector(".hero .photo");
+  if (header && photo && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (en) {
+      var e = en[0];
+      header.classList.toggle("docked", !e.isIntersecting && e.boundingClientRect.top < 0);
+    }, { rootMargin: "-" + (header.offsetHeight || 100) + "px 0px 0px 0px" }).observe(photo);
   }
 
   /* ---------- просмотрщик ---------- */

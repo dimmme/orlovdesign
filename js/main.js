@@ -42,7 +42,7 @@
   if (!pv) return;
   var pvT = $("pvT"), pvD = $("pvD"), pvA = $("pvA"), pvI = $("pvI"), pvS = $("pvS"), pvC = $("pvC"),
       pvP = $("pvP"), pvN = $("pvN"), pvO = $("pvO");
-  var cur = null, idx = 0, opener = null, title = "";
+  var cur = null, curData = null, idx = 0, opener = null, title = "";
   var mobile = matchMedia("(max-width: 760px)");
 
   function cap1(s) { // «Развороты» → «развороты», но «UI kit» не трогаем
@@ -50,25 +50,50 @@
   }
   function caption(j) { return EN ? cur[j][4] : cur[j][3]; }
   function counter(j) { return (j + 1) + (EN ? " of " : " из ") + cur.length; }
-  function altOf(j) { return title + ": " + cap1(caption(j)) + (cur.length > 1 ? ", " + counter(j) : ""); } // М5
+  function altOf(j) {
+    var m = cur[j][5];
+    if (m) return title + ", " + cap1(caption(j)) + ": " + m.th[EN ? 1 : 0];
+    return title + ": " + cap1(caption(j)) + (cur.length > 1 ? ", " + counter(j) : "");
+  } // М5
 
   function setDisabled(b, off) { // aria-disabled вместо disabled: фокус не теряется (В4)
     b.setAttribute("aria-disabled", String(off));
   }
   function sync() {
-    pvC.textContent = caption(idx) + (cur.length > 1 ? " / " + counter(idx) : "");
+    pvC.textContent = caption(idx) + (cur.length > 1 && !curData.nc ? " / " + counter(idx) : "");
+    if (cur[idx][5]) meta(cur[idx][5]);
     setDisabled(pvP, idx === 0);
     setDisabled(pvN, idx === cur.length - 1);
     pvP.hidden = pvN.hidden = cur.length < 2;
-    pvO.href = pvS.children[idx].querySelector("img").src;
+    var media = pvS.children[idx].querySelector("video source, img");
+    pvO.href = media.src;
     // фокусируемым и прокручиваемым с клавиатуры делаем текущий слайд (В5)
     Array.prototype.forEach.call(pvS.children, function (f, j) {
       if (j === idx) { f.tabIndex = 0; f.setAttribute("role", "group"); f.setAttribute("aria-label", altOf(j)); }
       else { f.removeAttribute("tabindex"); f.removeAttribute("role"); f.removeAttribute("aria-label"); }
     });
   }
+  // плакаты #postober26: тема дня, примечание, трек и ссылка на пост меняются вместе со слайдом
+  function meta(m) {
+    pvD.innerHTML = "";
+    function line(cls, text) {
+      var el = document.createElement("p");
+      el.className = cls; el.textContent = text; pvD.appendChild(el); return el;
+    }
+    line("pv-tag", m.th[EN ? 1 : 0]);
+    if (m.n) line("pv-note", m.n[EN ? 1 : 0]);
+    if (m.tr) line("pv-track", (EN ? "Music: " : "Музыка: ") + m.tr);
+    var p = line("pv-ig", "");
+    var a = document.createElement("a");
+    a.className = "ln"; a.href = m.ig; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = m.tr ? (EN ? "Listen with music on Instagram" : "Послушать с музыкой в Instagram")
+                         : (EN ? "Open on Instagram" : "Смотреть в Instagram");
+    p.appendChild(a);
+  }
+  function pauseAll() { pvS.querySelectorAll("video").forEach(function (v) { v.pause(); }); }
   function go(i) {
     if (i < 0 || i >= cur.length) return;
+    pauseAll();
     idx = i;
     pvS.scrollTo({ left: idx * pvS.clientWidth, behavior: reduce.matches ? "auto" : "smooth" });
     sync();
@@ -78,7 +103,7 @@
   function open(id, btn) {
     var data = SL[id];
     if (!data) return;
-    cur = (EN && data.en) || data.s; idx = 0; opener = btn; // у скриншотов инструментов свой порядок для EN
+    cur = (EN && data.en) || data.s; curData = data; idx = 0; opener = btn; // у скриншотов инструментов свой порядок для EN
     var item = btn.closest("[data-case],[data-work]");
     var isCase = !!(item && item.hasAttribute("data-case"));
     pvD.innerHTML = "";
@@ -112,10 +137,17 @@
     pvT.textContent = title;
     pvS.classList.toggle("fitw", isCase);
     pvS.innerHTML = cur.map(function (s, j) {
-      return '<figure><img src="' + ROOT + "assets/" + s[0] + '" width="' + s[1] + '" height="' + s[2] +
+      var src = ROOT + "assets/" + s[0];
+      if (s[5] && s[5].v) // видеопостер: кадр-плакат как обложка, звук по кнопке плеера
+        return '<figure><video controls playsinline preload="none" poster="' + src + '" width="' + s[1] + '" height="' + s[2] +
+          '"><source src="' + ROOT + "assets/" + s[5].v + '" type="video/mp4"></video></figure>';
+      return '<figure><img src="' + src + '" width="' + s[1] + '" height="' + s[2] +
         '" alt="" decoding="async"' + (j > 1 ? ' loading="lazy"' : "") + "></figure>";
     }).join("");
-    pvS.querySelectorAll("img").forEach(function (im, j) { im.alt = altOf(j); });
+    pvS.querySelectorAll("img, video").forEach(function (im) {
+      var j = Array.prototype.indexOf.call(pvS.children, im.parentNode);
+      if (im.tagName === "IMG") im.alt = altOf(j); else im.setAttribute("aria-label", altOf(j));
+    });
     pv.showModal();
     pvS.scrollLeft = 0;
     pvI.scrollTop = 0;
@@ -131,6 +163,7 @@
   pvP.addEventListener("click", function () { go(idx - 1); });
   pvN.addEventListener("click", function () { go(idx + 1); });
   pv.addEventListener("close", function () {
+    pauseAll();
     pvS.innerHTML = "";
     if (opener) opener.focus();
   });
@@ -153,7 +186,7 @@
     clearTimeout(st);
     st = setTimeout(function () {
       var i = Math.round(pvS.scrollLeft / pvS.clientWidth);
-      if (i !== idx && i >= 0 && i < cur.length) { idx = i; sync(); }
+      if (i !== idx && i >= 0 && i < cur.length) { pauseAll(); idx = i; sync(); }
     }, 80);
   }, { passive: true });
   addEventListener("resize", function () { if (pv.open) pvS.scrollLeft = idx * pvS.clientWidth; });
